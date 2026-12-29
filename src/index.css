@@ -1,35 +1,170 @@
-@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap");
 @import "tailwindcss";
 
-.outfit {
-  font-family: "Outfit", sans-serif;
+@theme {
+  --color-ink: #000000;
+  --color-paper: #ffffff;
+  --color-faint-ash: #eeeeee;
+  --color-steel: #888a8b;
+  --color-charcoal: #222222;
+
+  --font-sans: "Inter", "Suisse Int'l", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Vucko Type Scale */
+  --text-body-sm: 17px;
+  --text-subheading: 19px;
+  --text-heading: 43px;
+  --text-heading-lg: 55px;
+  --text-display: 120px;
+  --text-display-xl: 211px;
+
+  /* Spacing & Radii */
+  --spacing-24: 24px;
+  --spacing-56: 56px;
+  --spacing-96: 96px;
+  --spacing-144: 144px;
+  --spacing-192: 192px;
+
+  --radius-md: 4.8px;
+  --radius-lg: 7.2px;
+  --radius-lg-2: 9.6px;
+  --radius-full: 9999px;
+
+  /* Editorial Easing */
+  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Animations */
+  --animate-fade-up: fade-up 0.7s var(--ease-editorial) both;
+  --animate-reveal-mask: reveal-mask 0.85s var(--ease-editorial) both;
+  --animate-fade-in: fade-in 0.5s ease-out both;
 }
 
-.savory-card:hover {
-  transform: translateY(-8px);
-  border-color: rgba(245, 158, 11, 0.3);
-  box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.8);
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.savory-card {
-  background: rgba(28, 25, 23, 0.6);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.03);
-  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+@keyframes reveal-mask {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.video-wrap {
-  position: relative;
-  padding-bottom: 56.25%;
-  height: 0;
-  border-radius: 2.5rem;
-  overflow: hidden;
-  border: 1px solid rgba(245, 158, 11, 0.2);
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
-.video-wrap iframe {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.5;
+    font-feature-settings: "kern" 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3 {
+    font-weight: 700;
+    color: var(--color-ink);
+  }
+
+  a, button {
+    outline-offset: 2px;
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--color-ink);
+  }
+}
+
+@layer components {
+  /* Vucko monumental typography helpers */
+  .type-display-xl {
+    font-size: clamp(4.2rem, 15vw, 211px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.057em;
+  }
+
+  .type-display {
+    font-size: clamp(3rem, 8.5vw, 120px);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.057em;
+  }
+
+  .type-heading-lg {
+    font-size: clamp(2rem, 4.2vw, 55px);
+    font-weight: 700;
+    line-height: 1.13;
+    letter-spacing: -0.02em;
+  }
+
+  .type-heading {
+    font-size: clamp(1.6rem, 3.2vw, 43px);
+    font-weight: 700;
+    line-height: 1.21;
+    letter-spacing: -0.01em;
+  }
+
+  /* Links & Pills */
+  .editorial-link {
+    @apply text-[17px] text-ink underline underline-offset-4 decoration-1 transition-opacity duration-300 hover:opacity-55;
+  }
+
+  .editorial-pill {
+    @apply inline-flex items-center justify-center rounded-full border border-ink bg-paper px-[15px] py-[10px] text-[17px] text-ink transition-all duration-300 hover:bg-ink hover:text-paper active:scale-95;
+  }
+
+  /* Editorial card motion (flat, zero shadow) */
+  .editorial-card {
+    border-radius: var(--radius-lg-2);
+    transition: transform 0.5s var(--ease-editorial), opacity 0.4s ease;
+  }
+
+  .editorial-card:hover {
+    transform: translateY(-6px);
+  }
+
+  .editorial-card img {
+    transition: transform 0.7s var(--ease-editorial);
+  }
+
+  .editorial-card:hover img {
+    transform: scale(1.04);
+  }
+
+  /* Stagger delays for lists/grids */
+  .delay-1 { animation-delay: 80ms; }
+  .delay-2 { animation-delay: 160ms; }
+  .delay-3 { animation-delay: 240ms; }
+  .delay-4 { animation-delay: 320ms; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

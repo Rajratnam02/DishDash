@@ -1,25 +1,24 @@
-import React from "react";
-import Navbar from "./components/Navbar";
 import { Route, Routes } from "react-router-dom";
+import Navbar from "./components/Navbar";
+import ScrollToTop from "./components/ScrollToTop";
 import Homepage from "./pages/Homepage";
-import Warmglow from "./components/Warmglow";
 import CategoryFoodPage from "./pages/CategoryFoodPage";
 import RecipePage from "./pages/RecipePage";
 import PageNotFound from "./pages/PageNotFound";
 
-const App = () => {
+export default function App() {
   return (
-    <div className=" text-white bg-stone-950 min-h-screen">
-      <Warmglow />
+    <div className="min-h-screen bg-paper text-ink">
+      <ScrollToTop />
       <Navbar />
-      <Routes>
-        <Route path="/" element={<Homepage />} />
-        <Route path="/category/:id" element={<CategoryFoodPage />} />
-        <Route path="/recipe/:id" element={<RecipePage />} />
-        <Route path="*" element={<PageNotFound />} />
-      </Routes>
+      <main className="mx-auto max-w-[1200px] px-6 pb-[96px] md:px-[56px]">
+        <Routes>
+          <Route path="/" element={<Homepage />} />
+          <Route path="/category/:id" element={<CategoryFoodPage />} />
+          <Route path="/recipe/:id" element={<RecipePage />} />
+          <Route path="*" element={<PageNotFound />} />
+        </Routes>
+      </main>
     </div>
   );
-};
-
-export default App;
+}

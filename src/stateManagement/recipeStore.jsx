@@ -1,156 +1,83 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
 import { recipeApi } from "../api/axiosInstance";
 
-const recipeStore = create(
-  persist(
-    (set) => ({
-      message: null,
-      error: null,
-      loading: false,
-      success: null,
+export const useRecipeStore = create((set) => ({
+  loading: false,
+  error: null,
+  cuisines: [],
+  quickRecipe: null,
+  recipesByCuisine: {},
+  recipeById: {},
 
-      getCuisine: async () => {
-        set({ message: null, loading: true, error: null, success: null });
-        try {
-          const response = await recipeApi.get("/cuisine");
-          if (response.data.success) {
-            set({
-              message: response.data.message,
-              loading: false,
-              success: true,
-              error: null,
-            });
-            return {
-              cuisines: response.data.cuisines,
-              loading: false,
-              success: true,
-              message: response.data.message,
-              error: null,
-            };
-          }
-        } catch (error) {
-          set({
-            message: error.response?.data?.message || "Something went wrong",
-            loading: false,
-            success: false,
-            error: error,
-          });
-          return {
-            success: false,
-            loading: false,
-            error: error.response?.data?.message || "Something went wrong",
-          };
-        }
-      },
-
-      quickMeal: async () => {
-        set({ message: null, loading: true, error: null, success: null });
-        try {
-          const response = await recipeApi.get("/quickRecipe");
-          if (response.data.success) {
-            set({
-              message: response.data.message,
-              loading: false,
-              success: true,
-              error: null,
-            });
-            return {
-              recipe: response.data.recipe,
-              loading: false,
-              success: true,
-              message: response.data.message,
-              error: null,
-            };
-          }
-        } catch (error) {
-          set({
-            message: error.response?.data?.message || "Something went wrong",
-            loading: false,
-            success: false,
-            error: error,
-          });
-          return {
-            success: false,
-            loading: false,
-            error: error.response?.data?.message || "Something went wrong",
-          };
-        }
-      },
-
-      mealByCuisine: async (cuisine) => {
-        set({ message: null, loading: true, error: null, success: null });
-        try{
-          const response = await recipeApi.get(`/cusine/${cuisine}`);
-          if(response.data.success){
-            set({
-              message: response.data.message,
-              loading: false,
-              success: true,
-              error: null,
-            });
-            return {
-              recipes: response.data.recipes,
-              loading: false,
-              success: true,
-              message: response.data.message,
-              error: null,
-            }
-          }
-        }catch(error){
-          set({
-            message: error.response?.data?.message || "Something went wrong",
-            loading: false,
-            success: false,
-            error: error,
-          });
-          return {
-            success: false,
-            loading: false,
-            error: error.response?.data?.message || "Something went wrong",
-          };
-        }
-      },
-
-      getRecipe: async (recipe) => {
-        set({ message: null, loading: true, error: null, success: null });
-        try{
-          const response = await recipeApi.get(`/recipe/${recipe}`);
-          if(response.data.success){
-            set({
-              message: response.data.message,
-              loading: false,
-              success: true,
-              error: null,
-            });
-            return {
-              recipeDetail: response.data.recipeDetail,
-              loading: false,
-              success: true,
-              message: response.data.message,
-              error: null,
-            }
-          }
-        }catch(error){
-          set({
-            message: error.response?.data?.message || "Something went wrong",
-            loading: false,
-            success: false,
-            error: error,
-          });
-          return {
-            success: false,
-            loading: false,
-            error: error.response?.data?.message || "Something went wrong",
-          };
-        }
+  getCuisine: async () => {
+    set({ loading: true, error: null });
+    try {
+      const { data } = await recipeApi.get("/cuisine");
+      if (data?.success) {
+        set({ cuisines: data.cuisines || [], loading: false });
+        return data;
       }
+      set({ error: data?.message || "Failed to load cuisines", loading: false });
+      return null;
+    } catch (err) {
+      set({ error: err.message || "Network error", loading: false });
+      return null;
+    }
+  },
 
-    }),
-    {
-      name: "recipe-store",
-    },
-  ),
-);
+  quickMeal: async () => {
+    set({ loading: true, error: null });
+    try {
+      const { data } = await recipeApi.get("/quickRecipe");
+      if (data?.success) {
+        set({ quickRecipe: data.recipe || null, loading: false });
+        return data;
+      }
+      set({ error: data?.message || "Failed to load quick recipe", loading: false });
+      return null;
+    } catch (err) {
+      set({ error: err.message || "Network error", loading: false });
+      return null;
+    }
+  },
 
-export default recipeStore;
+  mealByCuisine: async (cuisine) => {
+    set({ loading: true, error: null });
+    try {
+      const { data } = await recipeApi.get(`/cusine/${encodeURIComponent(cuisine)}`);
+      if (data?.success) {
+        set((state) => ({
+          recipesByCuisine: { ...state.recipesByCuisine, [cuisine]: data.recipes || [] },
+          loading: false,
+        }));
+        return data;
+      }
+      set({ error: data?.message || "Failed to load recipes", loading: false });
+      return null;
+    } catch (err) {
+      set({ error: err.message || "Network error", loading: false });
+      return null;
+    }
+  },
+
+  getRecipe: async (recipeNo) => {
+    set({ loading: true, error: null });
+    try {
+      const { data } = await recipeApi.get(`/recipe/${encodeURIComponent(recipeNo)}`);
+      if (data?.success) {
+        set((state) => ({
+          recipeById: { ...state.recipeById, [recipeNo]: data.recipeDetail || null },
+          loading: false,
+        }));
+        return data;
+      }
+      set({ error: data?.message || "Failed to load recipe", loading: false });
+      return null;
+    } catch (err) {
+      set({ error: err.message || "Network error", loading: false });
+      return null;
+    }
+  },
+}));
+
+export default useRecipeStore;
